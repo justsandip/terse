@@ -68,6 +68,7 @@ class _Form extends StatelessWidget {
                         onPressed: () => showModalBottomSheet<void>(
                           context: context,
                           isScrollControlled: true,
+                          showDragHandle: true,
                           builder: (context) => const CaptureHelpSheet(),
                         ),
                         tooltip: l10n.captureHelpTooltip,
@@ -86,7 +87,6 @@ class _Form extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SizedBox(height: TerseSpacing.sm),
                         for (final (index, metric)
                             in state.metrics.indexed) ...[
                           if (index > 0) const Divider(),
@@ -99,7 +99,6 @@ class _Form extends StatelessWidget {
                             isToday: state.isToday,
                           ),
                         ],
-                        const SizedBox(height: TerseSpacing.sm),
                       ],
                     ),
                   ),
@@ -232,51 +231,94 @@ class _Saved extends StatelessWidget {
 
   final CaptureState state;
 
+  static const double _checkSize = 88;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final elapsed = state.elapsed;
+    // A day opened from its entry sits on top of another screen, and Done
+    // takes the user back to it. Today is a tab, so it has nowhere to go.
+    final canClose = Navigator.of(context).canPop();
 
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: theme.colorScheme.primary,
-              shape: BoxShape.circle,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(TerseSpacing.lg),
-              child: Icon(
-                Icons.check,
-                size: 44,
-                color: theme.colorScheme.onPrimary,
+    return Column(
+      children: [
+        Expanded(
+          child: Center(
+            child: SingleChildScrollView(
+              child: ContentFrame(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: _checkSize,
+                      height: _checkSize,
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.check,
+                        size: 44,
+                        color: theme.colorScheme.onPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: TerseSpacing.lg),
+                    Text(
+                      elapsed == null
+                          ? l10n.captureSavedTitle
+                          : l10n.captureLoggedIn(elapsed.inSeconds),
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.displayMedium,
+                    ),
+                    if (state.isToday) ...[
+                      const SizedBox(height: TerseSpacing.sm),
+                      Text(
+                        l10n.captureSavedTomorrow,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
           ),
-          const SizedBox(height: TerseSpacing.xl),
-          Text(l10n.captureSavedTitle, style: theme.textTheme.displayMedium),
-          if (elapsed != null) ...[
-            const SizedBox(height: TerseSpacing.xxs),
-            Text(
-              l10n.captureLoggedIn(elapsed.inSeconds),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-          const SizedBox(height: TerseSpacing.xl),
-          TextButton(
-            onPressed: () =>
-                context.read<CaptureBloc>().add(const CaptureEditRequested()),
-            child: Text(
-              state.isToday ? l10n.captureEditToday : l10n.captureEditDay,
+        ),
+        ContentFrame(
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: TerseSpacing.md),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => context.read<CaptureBloc>().add(
+                      const CaptureEditRequested(),
+                    ),
+                    child: Text(
+                      state.isToday
+                          ? l10n.captureEditToday
+                          : l10n.captureEditDay,
+                    ),
+                  ),
+                ),
+                if (canClose) ...[
+                  const SizedBox(width: TerseSpacing.sm),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Text(l10n.captureDone),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
