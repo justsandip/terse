@@ -329,6 +329,14 @@
       }
     }
   },
+  "captureSavedTomorrow": "Tomorrow, the values you saved show up faded as a starting point.",
+  "@captureSavedTomorrow": {
+    "description": "Shown after saving today, to say what tomorrow starts from"
+  },
+  "captureDone": "Done",
+  "@captureDone": {
+    "description": "Button that leaves the saved day and goes back to the screen it was opened from"
+  },
   "captureEditToday": "Edit today",
   "@captureEditToday": {
     "description": "Button that reopens a saved day for editing"
@@ -449,6 +457,18 @@
   "captureHelpSkipBody": "Leave a metric untouched and it stays empty. That is different from zero.",
   "@captureHelpSkipBody": {
     "description": "Help item body"
+  },
+  "captureHelpStreakTitle": "No streaks",
+  "@captureHelpStreakTitle": {
+    "description": "Heading of the help point that says missing a day costs nothing"
+  },
+  "captureHelpStreakBody": "Miss a day and nothing breaks. There is no streak to protect.",
+  "@captureHelpStreakBody": {
+    "description": "Body of the help point that says missing a day costs nothing"
+  },
+  "captureHelpDone": "Done",
+  "@captureHelpDone": {
+    "description": "Button that closes the help sheet"
   },
   "historyTitle": "History",
   "@historyTitle": {
